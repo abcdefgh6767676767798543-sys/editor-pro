@@ -82,6 +82,9 @@ jobs:
           path: ${{ runner.temp }}/entrega
       - name: Guardar em uma branch separada (nunca na main)
         run: |
+          exec > >(tee "$RUNNER_TEMP/publicar.log") 2>&1
+          trap 'sleep 1; echo "::error::$(tail -n 12 "$RUNNER_TEMP/publicar.log" | sed -z "s/%/%25/g;s/\n/%0A/g")"' ERR
+          echo "::notice::$(head -n 60 "$RUNNER_TEMP/entrega/RELATORIO_RESERVA.md" | sed -z 's/%/%25/g;s/\n/%0A/g')"
           B="reserva/$GITHUB_RUN_ID"
           git checkout -b "$B"
           git apply --index --exclude='.github/*' "$RUNNER_TEMP/entrega/mudancas.patch"
