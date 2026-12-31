@@ -180,11 +180,21 @@ object ExportBuilder {
         if (!s.audioOnly) {
             val first = clips.first()
             val short = targetShortSide(clips, s.height)
-            videoEffects += if (isPortraitOutput(first)) {
-                Presentation.createForWidth(short)
+            val portrait = isPortraitOutput(first)
+            val (orientedW, orientedH) = if (first.rotation % 180 != 0) {
+                first.height to first.width
             } else {
-                Presentation.createForHeight(short)
+                first.width to first.height
             }
+            val aspect = first.aspect.ratio
+                ?: if (orientedW > 0 && orientedH > 0) orientedW.toFloat() / orientedH else 1f
+            val outW = if (portrait) short else kotlin.math.round(short * aspect).toInt().coerceAtLeast(1)
+            val outH = if (portrait) kotlin.math.round(short / aspect).toInt().coerceAtLeast(1) else short
+            videoEffects += Presentation.createForWidthAndHeight(
+                outW,
+                outH,
+                Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
+            )
             if (s.fps <= 30) {
                 videoEffects += FrameDropEffect.createDefaultFrameDropEffect(30f)
             }
