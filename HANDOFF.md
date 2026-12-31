@@ -1,7 +1,7 @@
 # Passagem de tarefa
 
 estado: livre
-atualizado: 2026-12-31T02:14:47Z
+atualizado: 2026-12-31T02:18:30Z
 
 ## O que estamos desenvolvendo
 Editor Pro, editor de vídeo para Android, instalado por APK.
@@ -19,7 +19,11 @@ build.yml, reserva.yml, .github/reserva/, AGENTS.md, CLAUDE.md, HANDOFF.md, past
 Testar o APK no celular.
 
 ## Problemas
-Nenhum conhecido na compilação. Resta validar o app rodando no aparelho (incluindo exportação de vídeo em retrato e paisagem).
+Nenhum conhecido na compilação (APK publicado em Releases, v6). Resta validar o app rodando no aparelho (incluindo exportação de vídeo em retrato e paisagem).
 
 ## Próxima etapa
 Instalar o APK gerado no celular e testar as funcionalidades; relatar qualquer erro encontrado.
+
+## Sistema de passagem (situação em 30/12/2026)
+- Testado de verdade: passagem com `estado: passar`, trava de conflito e incorporação.
+- Ainda não observado: disparo pelo horário após 2 h de silêncio (só a regra foi testada) e o botão Run workflow.
