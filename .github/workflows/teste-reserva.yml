@@ -1,0 +1,28 @@
+name: Teste do agente reserva
+on:
+  push:
+    branches: [teste-reserva]
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar opencode sem chave
+        run: |
+          mkdir -p resultado-teste
+          npm install -g opencode-ai > /dev/null 2>&1
+          { opencode --version; opencode models opencode; } > resultado-teste/modelos.txt 2>&1 || true
+          for M in $(grep -E '^opencode/.*free' resultado-teste/modelos.txt | head -4); do
+            W=$(mktemp -d); cd "$W"; git init -q
+            timeout 180 opencode run -m "$M" "Create a file named ok.txt containing exactly the word PRONTO. Do nothing else." > log.txt 2>&1; C=$?
+            cd "$GITHUB_WORKSPACE"
+            echo "$M saida=$C arquivo=$(cat $W/ok.txt 2>/dev/null)" >> resultado-teste/testes.txt
+            tail -c 1500 "$W/log.txt" >> resultado-teste/logs.txt
+          done
+      - name: Gravar resultado
+        run: |
+          git config user.name "reserva-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resultado-teste; git commit -qm "resultado do teste [skip ci]"; git push -q
