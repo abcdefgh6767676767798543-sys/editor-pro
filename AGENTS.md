@@ -20,3 +20,4 @@ Compilar: `gradle assembleDebug` (Java 17, Gradle 8.10.2). Código em `app/src/m
 ## IA reserva
 - Trabalha só na tarefa do `HANDOFF.md`. Não editar `.github/`. Não enviar para a `main`.
 - Ao terminar: atualizar o relatório no `HANDOFF.md`, dizendo o que foi testado de verdade, e pôr `estado: livre`.
+Não faça git commit nem git push; apenas edite os arquivos.
