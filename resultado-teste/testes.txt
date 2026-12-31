@@ -1,0 +1,4 @@
+opencode/beam-free saida=1 arquivo=
+opencode/deepseek-v4.1-flash-free saida=0 arquivo=PRONTO
+opencode/flint-40b-free saida=1 arquivo=
+opencode/glm-5.3-flash-free saida=1 arquivo=

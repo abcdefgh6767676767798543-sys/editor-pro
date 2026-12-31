@@ -1,0 +1,28 @@
+[91m[1mError: [0m{
+  "name": "UnknownError",
+  "data": {
+    "message": "Unexpected server error. Check server logs for details.",
+    "ref": "err_7661d5c3"
+  }
+}
+[0m
+> build · deepseek-v4.1-flash-free
+[0m
+[0m← [0mWrite ok.txt
+Wrote file successfully.
+[0m
+Done.
+[91m[1mError: [0m{
+  "name": "UnknownError",
+  "data": {
+    "message": "Unexpected server error. Check server logs for details.",
+    "ref": "err_7c04c764"
+  }
+}
+[91m[1mError: [0m{
+  "name": "UnknownError",
+  "data": {
+    "message": "Unexpected server error. Check server logs for details.",
+    "ref": "err_0348d8d6"
+  }
+}
