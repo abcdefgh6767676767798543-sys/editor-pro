@@ -1,0 +1,93 @@
+name: IA reserva
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+    paths: [HANDOFF.md]
+
+concurrency:
+  group: ia-reserva
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    outputs:
+      assumir: ${{ steps.v.outputs.assumir }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          FORCAR=""
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then FORCAR="--forcar"; fi
+          python3 .github/reserva/vigia.py $FORCAR | tee -a "$GITHUB_OUTPUT"
+
+  agente:
+    needs: vigia
+    if: needs.vigia.outputs.assumir == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Instalar o OpenCode
+        run: npm install -g --allow-scripts=opencode-ai opencode-ai@1.19.6
+      - name: Continuar a tarefa
+        run: bash .github/reserva/rodar.sh
+      - name: Conferir a compilação e gerar o pacote
+        run: |
+          git add -A -- . ':!.github'
+          git diff --cached --binary > "$RUNNER_TEMP/mudancas.patch"
+          if gradle assembleDebug --no-daemon -q > "$RUNNER_TEMP/build.log" 2>&1; then R="COMPILOU"; else R="NAO COMPILOU"; fi
+          {
+            echo "# Relatório da IA reserva"
+            echo "- Modelo: $(cat "$RUNNER_TEMP/modelo.txt")"
+            echo "- Compilação: $R"
+            echo "- Arquivos alterados:"
+            git diff --cached --name-only | sed 's/^/  - /'
+            if [ "$R" != "COMPILOU" ]; then echo; echo '```'; grep -E '^e:|error|What went wrong' -A2 "$RUNNER_TEMP/build.log" | head -40; echo '```'; fi
+          } > "$RUNNER_TEMP/RELATORIO_RESERVA.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: entrega-reserva
+          path: |
+            ${{ runner.temp }}/mudancas.patch
+            ${{ runner.temp }}/RELATORIO_RESERVA.md
+
+  publicar:
+    needs: agente
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: entrega-reserva
+          path: ${{ runner.temp }}/entrega
+      - name: Guardar em uma branch separada (nunca na main)
+        run: |
+          B="reserva/$GITHUB_RUN_ID"
+          git checkout -b "$B"
+          git apply --index --exclude='.github/*' "$RUNNER_TEMP/entrega/mudancas.patch"
+          cp "$RUNNER_TEMP/entrega/RELATORIO_RESERVA.md" .
+          git add RELATORIO_RESERVA.md
+          git config user.name "ia-reserva"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "IA reserva: continuação da tarefa"
+          git push origin "$B"
