@@ -1,7 +1,7 @@
 # Passagem de tarefa
 
-estado: livre
-atualizado: 2026-12-31T01:49:42Z
+estado: passar
+atualizado: 2026-12-31T01:54:00Z
 
 ## O que estamos desenvolvendo
 Editor Pro, editor de vídeo para Android, instalado por APK.
@@ -20,4 +20,4 @@ Fazer o APK compilar; depois testar no celular.
 O primeiro build no GitHub Actions falhou.
 
 ## Próxima etapa
-Ler o erro do build e corrigir.
+Rodar `gradle assembleDebug`, ler os erros e corrigir o mínimo necessário até compilar, sem remover funcionalidades.
